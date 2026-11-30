@@ -78,7 +78,7 @@ static uint64_t hashSource(const char* s){uint64_t h=1469598103934665603ULL;for(
 static Track* findTrack(uint64_t source){for(auto &t:tracks)if(t.used&&t.source==source)return &t;for(auto &t:tracks)if(!t.used){t.used=true;t.source=source;t.seen=millis();strcpy(t.label,"RID SOURCE");return &t;}return nullptr;}
 static bool validCoord(float lat,float lon){return isfinite(lat)&&isfinite(lon)&&lat>=-90&&lat<=90&&lon>=-180&&lon<=180&&(lat!=0||lon!=0);}
 static void updateMsg(const uint8_t* d,int n,uint64_t source,int rssi,uint32_t now) {
-  if(n<25)return; uint8_t typ=d[0]>>4; if(typ>5)return; Track* t=findTrack(source);if(!t)return;
+  if(n<25)return; uint8_t typ=d[0]>>4; if(typ!=0&&typ!=1&&typ!=4)return; Track* t=findTrack(source);if(!t)return;
   if(typ==0){for(int i=0;i<20;i++){uint8_t c=d[2+i];t->label[i]=(c>=32&&c<=126)?(char)c:' ';}t->label[20]=0;}
   else if(typ==1){
     float lat=le32(d+5)/1e7f,lon=le32(d+9)/1e7f;
@@ -95,7 +95,7 @@ static void parsePayload(const uint8_t* d,size_t n,uint64_t source,int rssi){
   if(n>=3&&((d[0]>>4)==0x0F)&&d[1]==25&&d[2]>0&&d[2]<=9&&(size_t)(3+25*d[2])<=n){for(uint8_t i=0;i<d[2];i++)parseMessage(d+3+25*i,25,source,rssi);return;}
   if(n>=25&&((d[0]>>4)<=5))parseMessage(d,25,source,rssi);
 }
-class ScanCB: public BLEAdvertisedDeviceCallbacks { void onResult(BLEAdvertisedDevice dev) override { String s=dev.getServiceData();if(s.length())parsePayload((const uint8_t*)s.c_str(),s.length(),hashSource(dev.getAddress().toString().c_str()),dev.getRSSI()); } };
+class ScanCB: public BLEAdvertisedDeviceCallbacks { void onResult(BLEAdvertisedDevice dev) override { if(!dev.haveServiceData()||dev.getServiceDataUUIDCount()==0||!(dev.getServiceDataUUID()==BLEUUID((uint16_t)0xFFFA)))return; String s=dev.getServiceData();if(s.length())parsePayload((const uint8_t*)s.c_str(),s.length(),hashSource(dev.getAddress().toString().c_str()),dev.getRSSI()); } };
 static void wifiSniff(void* buf,wifi_promiscuous_pkt_type_t type) { if(type!=WIFI_PKT_MGMT)return;auto* p=(wifi_promiscuous_pkt_t*)buf;const uint8_t* b=p->payload;int len=p->rx_ctrl.sig_len;if(len<36||b[0]!=0x80)return;uint64_t source=0;for(int i=0;i<6;i++)source=(source<<8)|b[10+i];for(int i=36;i+2<len;){int l=b[i+1];if(i+2+l>len)break;if(b[i]==0xDD&&l>=4&&b[i+2]==0xFA&&b[i+3]==0x0B&&b[i+4]==0xBC&&b[i+5]==0x0D)parsePayload(b+i+6,l-4,source,p->rx_ctrl.rssi);i+=2+l;} }
 static BLEScan* bleScan;
 static void startRadios(){ WiFi.mode(WIFI_STA);esp_wifi_set_promiscuous(true);esp_wifi_set_promiscuous_rx_cb(&wifiSniff);BLEDevice::init("AIRSPACE");bleScan=BLEDevice::getScan();bleScan->setAdvertisedDeviceCallbacks(new ScanCB(),true);bleScan->setActiveScan(false);bleScan->setInterval(80);bleScan->setWindow(40); }
@@ -111,14 +111,15 @@ static void drawMap(){
   clear(rgb(0,0,0));
   for(int x=8;x<W;x+=16)line(x,16,x,68,deep); for(int y=20;y<69;y+=12)line(3,y,156,y,deep);
   rect(2,15,156,54,dim); line(3,16,18,16,red); line(142,68,157,68,red);
-  int count=0; for(auto &t:tracks)if(t.used&&millis()-t.last<12000){
+  int count=0,pending=0; for(auto &t:tracks)if(t.used&&millis()-t.last<12000){
+    if(!t.locValid)pending++;
     if(t.locValid){if(!haveRef){refLat=t.lat;refLon=t.lon;haveRef=true;}float dx=(t.lon-refLon)*75000,dy=(t.lat-refLat)*-111000;int x=80+(int)dx,y=42+(int)dy;if(x<6)x=6;if(x>153)x=153;if(y<18)y=18;if(y>66)y=66;
       for(int i=0;i<t.histN;i++){int tx=80+(int)((t.histLon[i]-refLon)*75000),ty=42+(int)((t.histLat[i]-refLat)*-111000);if(tx>=6&&tx<=153&&ty>=18&&ty<=66)line(tx,ty,tx,ty,muted);}
       drawTrack(t,x,y,count==selected);
     } count++;
   }
   line(77,42,83,42,dim);line(80,39,80,45,dim);
-  text(4,3,"AIRSPACE",red);textf(112,3,muted,"%02d LIVE",count);text(4,71,"MAP // RELATIVE",muted);text(119,71,"AUTO",white);
+  text(4,3,"AIRSPACE",red);textf(112,3,muted,"%02d LIVE",count);if(pending)text(4,71,"ID ONLY",muted);else text(4,71,"MAP // RELATIVE",muted);text(119,71,"AUTO",white);
 }
 static void drawDetail(){
   const uint16_t dim=rgb(70,7,9), muted=rgb(145,20,22), white=rgb(245,220,220), red=rgb(255,48,32);
@@ -127,7 +128,7 @@ static void drawDetail(){
   if(!t){text(4,30,"WAITING FOR RID",muted);text(4,71,"AUTO // 07 SEC",white);return;}
   text(4,16,t->label,white);textf(117,16,muted,"%d",t->rssi);line(3,24,157,24,dim);
   text(4,28,"RSSI",muted);int rw=(t->rssi+100)*115/100;if(rw<2)rw=2;if(rw>112)rw=112;fill(34,29,rw,4,red);
-  if(t->locValid){textf(4,39,white,"ALT %4.0FM",t->alt);textf(74,39,white,"SPD %3.1F",t->spd);textf(4,48,white,"HDG %3.0F",t->dir);textf(74,48,muted,"MSG %02lu",(unsigned long)t->seen);textf(4,58,muted,"LAT %+.4f",t->lat);textf(4,67,muted,"LON %+.4f",t->lon);}else{text(4,44,"LOCATION PENDING",muted);textf(4,58,muted,"MSG %02lu",(unsigned long)t->seen);}
+  if(t->locValid){textf(4,39,white,"ALT %4.0FM",t->alt);textf(74,39,white,"SPD %3.1F",t->spd);textf(4,48,white,"HDG %3.0F",t->dir);textf(74,48,muted,"MSG %02lu",(unsigned long)t->seen);textf(4,58,muted,"LAT %+.4f",t->lat);textf(4,67,muted,"LON %+.4f",t->lon);}else{text(4,44,"ID ONLY // NO LOCATION",muted);textf(4,58,muted,"MSG %02lu",(unsigned long)t->seen);}
   if(t->opValid)textf(88,67,muted,"OP %+.2f",t->opLat);else text(88,67,"OP PENDING",muted);
 }
 static void draw(){int live=0;for(auto&t:tracks)if(t.used&&millis()-t.last<12000)live++;if(page==0)drawMap();else drawDetail();push();}
