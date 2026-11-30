@@ -16,6 +16,14 @@ pio run
 pio run -t upload
 ```
 
+Prebuilt factory images are published in [GitHub Releases](https://github.com/numbpill3d/airspace-remote-id/releases). The `*-factory.bin` image is a single combined image containing the bootloader, partition table, and firmware:
+
+```bash
+esptool --chip esp32s3 write-flash 0x0 airspace-remote-id-tdongle-s3-v0.1.0-factory.bin
+```
+
+Use the factory image for a blank device or a full reinstall. It erases the application flash contents, so save any needed serial logs first.
+
 The board is configured as a 16 MB ESP32-S3 and uses the LilyGO T-Dongle-S3 display pin map.
 
 USB serial at 115200:
