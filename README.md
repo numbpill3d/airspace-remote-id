@@ -35,3 +35,7 @@ RID,ms,basic_id,lat,lon,alt_m,speed_mps,heading,operator_lat,operator_lon,rssi
 ```
 
 The screenshot values are illustrative UI previews, not a recorded flight.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
