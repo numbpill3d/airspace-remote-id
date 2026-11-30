@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 160 80">
+  <rect width="160" height="80" fill="#000"/>
+  <g fill="#ff3728" font-family="monospace" font-size="7" font-weight="700"><text x="2" y="9">TRACK DETAIL</text></g>
+  <g fill="#ffdcdc" font-family="monospace" font-size="7"><text x="2" y="19">DJI-RID-7F2A</text><text x="2" y="29">RSSI -54 DBM MSG 38</text><text x="2" y="39">LAT +40.71281</text><text x="2" y="48">LON -074.00602</text><text x="2" y="57">ALT  84.0M SPD 12.5</text><text x="2" y="66">HDG  276</text></g>
+  <g fill="#dc2d23" font-family="monospace" font-size="7"><text x="2" y="76">OP +40.7119 -074.0037</text></g>
+</svg>

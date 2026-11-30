@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 160 80">
+  <rect width="160" height="80" fill="#000"/>
+  <g stroke="#180305" stroke-width="1" opacity=".95">
+    <path d="M8 17V70M24 17V70M40 17V70M56 17V70M72 17V70M88 17V70M104 17V70M120 17V70M136 17V70M152 17V70"/>
+    <path d="M0 18H160M0 30H160M0 42H160M0 54H160M0 66H160"/>
+  </g>
+  <g fill="none" stroke="#5a0a0c" stroke-width="1.5"><circle cx="72" cy="54" r="1.5"/><circle cx="77" cy="51" r="1.5"/><circle cx="83" cy="48" r="1.5"/><circle cx="89" cy="45" r="1.5"/></g>
+  <circle cx="95" cy="42" r="7" fill="none" stroke="#ff2d1e" stroke-width="1"/>
+  <circle cx="95" cy="42" r="4" fill="#ff2d1e"/>
+  <g fill="#ff3728" font-family="monospace" font-size="7" font-weight="700"><text x="2" y="9">AIRSPACE</text></g>
+  <g fill="#aa1919" font-family="monospace" font-size="7"><text x="106" y="9">01 LIVE</text><text x="2" y="78">BLE/WIFI PASSIVE</text></g>
+</svg>
