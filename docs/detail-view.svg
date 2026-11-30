@@ -1,6 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 160 80">
   <rect width="160" height="80" fill="#000"/>
-  <g fill="#ff3728" font-family="monospace" font-size="7" font-weight="700"><text x="2" y="9">TRACK DETAIL</text></g>
-  <g fill="#ffdcdc" font-family="monospace" font-size="7"><text x="2" y="19">DJI-RID-7F2A</text><text x="2" y="29">RSSI -54 DBM MSG 38</text><text x="2" y="39">LAT +40.71281</text><text x="2" y="48">LON -074.00602</text><text x="2" y="57">ALT  84.0M SPD 12.5</text><text x="2" y="66">HDG  276</text></g>
-  <g fill="#dc2d23" font-family="monospace" font-size="7"><text x="2" y="76">OP +40.7119 -074.0037</text></g>
+  <g fill="#ff3020" font-family="monospace" font-size="7" font-weight="700"><text x="4" y="9">RID // DETAIL</text></g>
+  <text x="136" y="9" fill="#871216" font-family="monospace" font-size="7">01</text>
+  <path d="M3 12H157" stroke="#46070a"/>
+  <g fill="#f5dcdc" font-family="monospace" font-size="7"><text x="4" y="22">DJI-RID-7F2A</text></g>
+  <text x="121" y="22" fill="#871216" font-family="monospace" font-size="7">-54</text>
+  <path d="M3 24H157" stroke="#46070a"/>
+  <text x="4" y="34" fill="#871216" font-family="monospace" font-size="7">RSSI</text><rect x="34" y="29" width="52" height="4" fill="#ff3020"/>
+  <g fill="#f5dcdc" font-family="monospace" font-size="7"><text x="4" y="44">ALT  84M</text><text x="74" y="44">SPD 12.5</text><text x="4" y="53">HDG 276</text><text x="74" y="53" fill="#871216">MSG 38</text></g>
+  <g fill="#871216" font-family="monospace" font-size="7"><text x="4" y="63">LAT +40.7128</text><text x="4" y="72">LON -74.0060</text><text x="88" y="72">OP +40.71</text></g>
 </svg>
